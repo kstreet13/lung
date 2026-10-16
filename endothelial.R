@@ -164,7 +164,7 @@ require(dittoSeq)
 dittoDotPlot(sce, assay = 'counts', vars = markers, group.by = 'clus.endo')
 
 # endo1: gCAP
-# endo2: aCAP?
+# endo2: aCAP
 # endo3: ???
 # endo4: aCAP
 # endo5: aCAP?

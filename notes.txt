@@ -159,6 +159,16 @@ send link to google slides
 *** send Jing markers for endo5
 
 
+2026-10-02
+----------
+*** get list of potentially important ligands changing their expression in hyperoxia, send to group
+
+
+2026-10-09
+----------
+
+
+
 
 
 Most up-to-date dataset: data/combined8reclus (forgot to re-run PCA after dropping doublets, now I have)

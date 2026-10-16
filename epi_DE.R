@@ -8,11 +8,12 @@ require(HDF5Array)
 require(SingleCellExperiment)
 sce <- loadHDF5SummarizedExperiment('data/combined8reclus/')
 sce <- sce[ ,which(sce$leiden.r1 %in% c(2,14,21,22,32,33,35))]
-anno <- readRDS('data/epithelialANNO.rds')
-sce$clus.epi <- anno$clus.epi
-reducedDim(sce,'pca.epi') <- anno$pca.epi
-reducedDim(sce,'umap2.epi') <- anno$umap2.epi
-reducedDim(sce,'umap3.epi') <- anno$umap3.epi
+anno <- read.csv('data/umap_epi_coordinates.csv', row.names = 1)
+sce <- sce[, match(rownames(anno), colnames(sce))]
+all(colnames(sce) == rownames(anno)) # check
+sce$clus.epi <- anno$epi.clus
+reducedDim(sce,'umap.epi') <- anno[,c('UMAP1','UMAP2')]
+sce$clus.epi.named <- anno$epi.clus.named
 rm(anno)
 ###############
 # add logcounts
@@ -224,3 +225,33 @@ topTermsPlot(goDN, main='Down in E5')
 # E4 is not noticeably lower quality
 boxplot(sce$nCount_RNA ~ sce$clus.epi, log='y')
 boxplot(sce$nFeature_RNA ~ sce$clus.epi, log='y')
+
+
+
+#############
+# FORBIDDEN #
+#############
+
+# within cell types (AT1,AT2), do DE between conditions
+
+celltype <- 'AT1'
+
+sub <- sce[, grep(paste0('^',celltype,'-E.*'), sce$clus.epi.named)]
+
+de <- scran::scoreMarkers(sub, groups = sub$condition, assay.type = 'logcounts')
+de <- de$HO85
+de$adj.mean.AUC <- de$mean.AUC
+de$adj.mean.AUC[de$mean.AUC < .5] <- 1 - de$mean.AUC[de$mean.AUC < .5]
+de$ligand <- rownames(de) %in% ligands
+
+# "Volcano" plot
+plot(de$mean.logFC.cohen, de$mean.AUC, cex=.5, col=rgb(0,0,0,.1))
+# points(de$mean.logFC.cohen[de$ligand], de$mean.AUC[de$ligand], cex=.75, col=2)
+abline(v=0,lty=2,col='grey'); abline(h=-.5, lty=2,col='grey')
+text(de$mean.logFC.cohen, de$mean.AUC, labels = rownames(de), cex=.5)
+points(de$mean.logFC.cohen[de$ligand], de$mean.AUC[de$ligand], cex=.75, col=2)
+text(de$mean.logFC.cohen[de$ligand], de$mean.AUC[de$ligand], labels = rownames(de)[de$ligand], cex=.5, col=2)
+
+
+
+
