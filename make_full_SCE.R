@@ -138,9 +138,35 @@ rm(anno)
 # plot(reducedDim(sce,'umap'),asp=1,col=colorby(sce$celltype))
 # labelby(reducedDim(sce,'umap'), sce$celltype)
 
+# # Epithelial checks
+# anno <- read.csv('data/umap_epi_coordinates.csv', row.names = 1)
+# all(colnames(sce)[!is.na(sce$clus.epi)] %in% rownames(anno))
+# all(rownames(anno) %in% colnames(sce)[!is.na(sce$clus.epi)])
+# all(rownames(anno) %in% colnames(sce)[!is.na(sce$clus.epi.named)])
+# all(rownames(anno) %in% colnames(sce)[!is.na(reducedDim(sce,'umap.epi'))])
+# 
+# # Mesenchymal checks
+# anno <- read.csv('data/umap_mes_coordinates.csv', row.names = 1)
+# all(colnames(sce)[!is.na(sce$clus.mes)] %in% rownames(anno))
+# all(rownames(anno) %in% colnames(sce)[!is.na(sce$clus.mes)])
+# all(rownames(anno) %in% colnames(sce)[!is.na(sce$clus.mes.named)])
+# all(rownames(anno) %in% colnames(sce)[!is.na(reducedDim(sce,'umap.mes'))])
+# 
+# # Endothelial checks
+# anno <- readRDS('data/endothelialANNO.rds')
+# all(colnames(sce)[!is.na(sce$clus.endo)] %in% rownames(anno$umap2.endo))
+# all(rownames(anno$umap2.endo) %in% colnames(sce)[!is.na(sce$clus.endo)])
+# all(rownames(anno$umap2.endo) %in% colnames(sce)[!is.na(sce$clus.endo.named)])
+# all(rownames(anno$umap2.endo) %in% colnames(sce)[!is.na(reducedDim(sce,'umap.endo'))])
+# 
+# # Immune checks
+# anno <- readRDS('data/immuneANNO.rds')
+# all(colnames(sce)[!is.na(sce$clus.imm)] %in% rownames(anno$umap2.imm))
+# all(rownames(anno$umap2.imm) %in% colnames(sce)[!is.na(sce$clus.imm)])
+# all(rownames(anno$umap2.imm) %in% colnames(sce)[!is.na(sce$clus.imm.named)])
+# all(rownames(anno$umap2.imm) %in% colnames(sce)[!is.na(reducedDim(sce,'umap.imm'))])
 
 
 
-
-
+saveHDF5SummarizedExperiment(sce, dir='data/fullSCE')
 

@@ -35,13 +35,13 @@ barplot(table(sce$condition,sce$clus.mes), col=c(2,4), las=2, beside=FALSE)
 
 
 # marker plots
-gene <- 'Thbs1'
+gene <- 'Col13a1'
 plot(reducedDim(sce,'umap.mes')[ind,],asp=1,col=colorby(assay(sce,'binomial_deviance_residuals')[gene,ind], colors = c('grey90','grey90','lightgreen','green','darkgreen','blue','darkblue')), cex=.5, main=gene)
 
 
 cv <- sapply(sortu(sce$clus.mes), function(cl){ colorby(sce$clus.mes)[which.max(sce$clus.mes==cl)] })
 
-boxplot(assay(sce,'binomial_deviance_residuals')[gene,] ~ sce$clus.mes)
+boxplot(assay(sce,'binomial_deviance_residuals')[gene,] ~ sce$clus.mes, las=2)
 
 source('~/Projects/OLD/thingsandstuff/violinplot.R')
 violinplot(by(assay(sce,'binomial_deviance_residuals')[gene,], sce$clus.mes, c), las=2, col=cv)
