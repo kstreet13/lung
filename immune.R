@@ -326,6 +326,7 @@ marker_genes$expressed <- sapply(marker_genes$gene, function(g){
 })
 
 
+require(scuttle)
 sce <- logNormCounts(sce)
 
 
@@ -347,7 +348,25 @@ scDotPlot(sce, features = toplevel, group = 'clus.imm')
 dev.off()
 
 
+# imm1: Lymphoid - B cell
+# imm2: Myeloid - Macrophage?
+# imm3: Myeloid - Plasmacytoid dendritic cell (pDC)
+# imm4: Lymphoid - T cell
+# imm5: Myeloid - Macrophage?
+# imm6: Myeloid - Conventional dendritic cell (cDC2)?
+# imm7: Lymphoid - T cell
+# imm8: Myeloid - Conventional dendritic cell (cDC1)
+# imm9: Myeloid - Dendritic?
+# imm10: Myeloid - Conventional dendritic cell (cDC2)?
+# imm11: Lymphoid - T cell
 
+clusnames <- as.character(sce$clus.imm)
+clusnames[clusnames %in% c('imm1')] <- 'Bcell'
+clusnames[clusnames %in% c('imm2','imm5')] <- 'Macro'
+clusnames[clusnames %in% c('imm3')] <- 'pDC'
+clusnames[clusnames %in% c('imm4','imm7','imm11')] <- 'Tcell'
+clusnames[clusnames %in% c('imm6','imm10')] <- 'cDC2'
+clusnames[clusnames %in% c('imm8')] <- 'cDC1'
+clusnames[clusnames %in% c('imm9')] <- 'DC'
 
-
-
+sce$clus.imm.named <- paste0(clusnames,'-',sce$clus.imm)

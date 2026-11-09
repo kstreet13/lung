@@ -168,7 +168,7 @@ require(topGO)
 require(limma)
 addEntrezIDs <- function(df){
   require(org.Mm.eg.db)
-  anno <- select(org.Mm.eg.db, keys=rownames(df), 
+  anno <- AnnotationDbi::select(org.Mm.eg.db, keys=rownames(df), 
                  columns="ENTREZID", keytype="SYMBOL")
   stopifnot(all(rownames(df)==anno$SYMBOL))
   df$Entrez <- anno$ENTREZID
@@ -197,7 +197,7 @@ topTermsPlot <- function(res, topn = 10, ...){
 
 
 ### Set comparison
-de <- e4de
+de <- at2de
 ### e4de, hornsde, at2de
 
 de <- addEntrezIDs(de)
@@ -208,6 +208,7 @@ univ <- select(org.Mm.eg.db, keys=rownames(sce),
 deUP <- de[de$avg_log2FC > 0 & de$p_val_adj < .05, ]
 deDN <- de[de$avg_log2FC < 0 & de$p_val_adj < .05, ]
 
+# GO terms
 goUP <- goana(deUP$Entrez, universe = univ, species = "Mm")
 goUP <- goUP[order(goUP$P.DE), ]
 goUP$p.adj <- p.adjust(goUP$P.DE, method = 'fdr')
@@ -218,13 +219,22 @@ goDN$p.adj <- p.adjust(goDN$P.DE, method = 'fdr')
 topTerms(goUP)
 topTerms(goDN)
 
-topTermsPlot(goUP, main='Up in E5')
-topTermsPlot(goDN, main='Down in E5')
+topTermsPlot(goUP, main='Up in E3')
+topTermsPlot(goDN, main='Down in E3')
+
+# KEGG pathways
+goUP <- kegga(deUP$Entrez, universe = univ, species = "Mm")
+goUP <- goUP[order(goUP$P.DE), ]
+goUP$p.adj <- p.adjust(goUP$P.DE, method = 'fdr')
+goDN <- kegga(deDN$Entrez, universe = univ, species = "Mm")
+goDN <- goDN[order(goDN$P.DE), ]
+goDN$p.adj <- p.adjust(goDN$P.DE, method = 'fdr')
+
 
 
 # E4 is not noticeably lower quality
-boxplot(sce$nCount_RNA ~ sce$clus.epi, log='y')
-boxplot(sce$nFeature_RNA ~ sce$clus.epi, log='y')
+# boxplot(sce$nCount_RNA ~ sce$clus.epi, log='y')
+# boxplot(sce$nFeature_RNA ~ sce$clus.epi, log='y')
 
 
 
@@ -234,7 +244,7 @@ boxplot(sce$nFeature_RNA ~ sce$clus.epi, log='y')
 
 # within cell types (AT1,AT2), do DE between conditions
 
-celltype <- 'AT1'
+celltype <- 'AT2'
 
 sub <- sce[, grep(paste0('^',celltype,'-E.*'), sce$clus.epi.named)]
 
@@ -242,7 +252,7 @@ de <- scran::scoreMarkers(sub, groups = sub$condition, assay.type = 'logcounts')
 de <- de$HO85
 de$adj.mean.AUC <- de$mean.AUC
 de$adj.mean.AUC[de$mean.AUC < .5] <- 1 - de$mean.AUC[de$mean.AUC < .5]
-de$ligand <- rownames(de) %in% ligands
+de$receptor <- rownames(de) %in% receptors
 
 # "Volcano" plot
 plot(de$mean.logFC.cohen, de$mean.AUC, cex=.5, col=rgb(0,0,0,.1))
@@ -253,5 +263,99 @@ points(de$mean.logFC.cohen[de$ligand], de$mean.AUC[de$ligand], cex=.75, col=2)
 text(de$mean.logFC.cohen[de$ligand], de$mean.AUC[de$ligand], labels = rownames(de)[de$ligand], cex=.5, col=2)
 
 
+# lists of up- and down-regulated genes in hyperoxia for AT2 cells
+de <- de[order(de$mean.AUC, decreasing = TRUE), ]
+head(de, n=10)
+tail(de, n=10)
 
+
+################
+################
+
+################
+# LOAD / RESET Epithelial SCE from fullSCE
+################
+require(HDF5Array)
+require(SingleCellExperiment)
+sce <- loadHDF5SummarizedExperiment('data/fullSCE/')
+sce <- sce[ ,which(!is.na(sce$clus.epi))]
+################
+################
+# add logcounts
+sce <- logNormCounts(sce)
+
+
+# get marker genes for each cluster
+de <- scran::scoreMarkers(sce, groups = sce$clus.epi, block = sce$sample, assay.type = 'logcounts')
+
+# get top 10 marker genes per cluster
+genes <- NULL
+for(i in seq_along(de)){
+  d <- de[[i]]
+  d <- d[order(d$mean.AUC, decreasing = TRUE), ]
+  genes <- c(genes, rownames(d)[1:10])
+}
+genes <- unique(genes)
+
+# dot plot - top 10 markers per cluster
+require(scDotPlot)
+png("~/Desktop/dots.png", width = 1000, height = 3200, res=200)
+scDotPlot(sce, features = genes, group = 'clus.epi.named')
+dev.off()
+
+
+
+# AT2 Pathway analysis
+sub <- sce[, sce$clus.epi %in% c('E1','E2','E3')]
+de <- scran::scoreMarkers(sub, groups = sub$clus.epi, block = sub$sample, assay.type = 'logcounts')
+de <- de$E3
+de$adj.mean.AUC <- de$mean.AUC
+de$adj.mean.AUC[de$mean.AUC < .5] <- 1 - de$mean.AUC[de$mean.AUC < .5]
+# add names
+de <- addEntrezIDs(de)
+# define "universe"
+univ <- AnnotationDbi::select(org.Mm.eg.db, keys=rownames(sce), 
+               columns="ENTREZID", keytype="SYMBOL")$ENTREZID
+
+# *** split into up/down
+deUP <- de[de$mean.AUC > .55, ]
+deDN <- de[de$mean.AUC < .45, ]
+
+# GO terms
+goUP <- goana(deUP$Entrez, universe = univ, species = "Mm")
+goUP <- goUP[order(goUP$P.DE), ]
+goUP$p.adj <- p.adjust(goUP$P.DE, method = 'fdr')
+goDN <- goana(deDN$Entrez, universe = univ, species = "Mm")
+goDN <- goDN[order(goDN$P.DE), ]
+goDN$p.adj <- p.adjust(goDN$P.DE, method = 'fdr')
+
+topTerms(goUP)
+topTerms(goDN)
+topTermsPlot(goUP, main='Up in E3')
+topTermsPlot(goDN, main='Down in E3')
+
+# KEGG pathways
+goUP <- kegga(deUP$Entrez, universe = univ, species = "Mm")
+goUP <- goUP[order(goUP$P.DE), ]
+goUP$p.adj <- p.adjust(goUP$P.DE, method = 'fdr')
+goDN <- kegga(deDN$Entrez, universe = univ, species = "Mm")
+goDN <- goDN[order(goDN$P.DE), ]
+goDN$p.adj <- p.adjust(goDN$P.DE, method = 'fdr')
+
+topTerms(goUP)
+topTerms(goDN)
+topTermsPlot(goUP, main='Up in E3')
+topTermsPlot(goDN, main='Down in E3')
+
+
+# "Volcano" plot
+plot(de$mean.logFC.cohen, de$mean.AUC, cex=.5, col=rgb(0,0,0,0))
+# points(de$mean.logFC.cohen[de$receptor], de$mean.AUC[de$receptor], cex=.75, col=2)
+abline(v=0,lty=2,col='grey'); abline(h=.5, lty=2,col='grey')
+text(de$mean.logFC.cohen, de$mean.AUC, labels = rownames(de), cex=.5)
+
+plot(de$mean.logFC.cohen, de$adj.mean.AUC, cex=.5)
+# points(de$mean.logFC.cohen[de$receptor], de$adj.mean.AUC[de$receptor], cex=.75, col=2)
+abline(v=0,lty=2,col='grey'); abline(h=.5, lty=2,col='grey')
+# text(de$mean.logFC.cohen, de$adj.mean.AUC, labels = rownames(de), cex=.5)
 

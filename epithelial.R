@@ -275,11 +275,15 @@ plot3d(umap3, aspect = 1, col=colorby(cd$class))
 ################
 ################
 
+################
+# LOAD / RESET Epithelial SCE from fullSCE
+################
+require(HDF5Array)
+require(SingleCellExperiment)
+sce <- loadHDF5SummarizedExperiment('data/fullSCE/')
+sce <- sce[ ,which(!is.na(sce$clus.epi))]
+################
+################
 
 
-
-
-
-# RNA velocity for flow between E1/2/3, E7/8
-# DE in the Lyz1-high cluster (E4?)
-# DE between big AT2 groups (~ RA v. HO)
+table(sce$clus.epi.named, sce$condition)

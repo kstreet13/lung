@@ -111,3 +111,43 @@ delig[order(delig$mean.AUC, decreasing = TRUE)[1:10], c('mean.AUC'), drop=FALSE]
 delig <- de[de$ligand, ]
 delig[order(delig$mean.AUC)[1:10], ]
 delig[order(delig$mean.AUC)[1:10], c('mean.AUC'), drop=FALSE]
+
+
+
+
+
+################
+# LOAD / RESET Mesenchymal SCE from fullSCE
+################
+require(HDF5Array)
+require(SingleCellExperiment)
+sce <- loadHDF5SummarizedExperiment('data/fullSCE/')
+sce <- sce[ ,which(!is.na(sce$clus.mes))]
+################
+################
+# add logcounts
+sce <- logNormCounts(sce)
+
+
+# get marker genes for each cluster
+de <- scran::scoreMarkers(sce, groups = sce$clus.mes, block = sce$sample, assay.type = 'logcounts')
+
+# get top 10 marker genes per cluster
+genes <- NULL
+for(i in seq_along(de)){
+  d <- de[[i]]
+  d <- d[order(d$mean.AUC, decreasing = TRUE), ]
+  genes <- c(genes, rownames(d)[1:10])
+}
+genes <- unique(genes)
+
+# dot plot - top 10 markers per cluster
+require(scDotPlot)
+png("~/Desktop/dots.png", width = 1000, height = 3600, res=200)
+scDotPlot(sce, features = genes, group = 'clus.mes.named')
+dev.off()
+
+
+
+
+

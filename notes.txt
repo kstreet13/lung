@@ -172,8 +172,44 @@ Wnt2 is a maintainer of the epithelial niche, can promote AT2->1 transition, rep
 TGFb inhibits epithelial proliferation (working against Wnt2)
 
 
+2026-10-23
+----------
+Look at markers for inflammatory cells (macrophage?) from paper
+VEGF signalling looks important in Jing's cellchat analysis of RA cells
+*** Make lists of up- and down-regulated genes in hyperoxia for AT2 cells
+All 4: search for pathways activated/stimulated by Thbs1
+*** Send table of cell counts for epithelial cells by condition (table(cluster, condition))
 
 
-Most up-to-date dataset: data/combined8reclus (forgot to re-run PCA after dropping doublets, now I have)
+2026-10-30
+----------
+*** dotplot top 10 DE genes in each epithelial cluster
+*** do KEGG pathway analysis for epithelial cell DE
+
+
+2026-11-06
+----------
+Look at markers for inflammatory cells (macrophage?) from paper
+two models of hyperoxia:
+1. hyperoxia damages alvioli development, babies develop BPD, smaller alvioli/more numerous (hypoalviolarization?), surface of the lung is decreased
+?. hyperoxia comes with infection/inflammation/baritrauma, rips lung tissue (supposedly)
+2. knock out Tgfbr2 and Tgfbr1 shuts off messaging of Tgfb to mesenchymal cells
+either immune or mesenchymal cells change their communication with epithelial/endothelial(?) cells
+(1) is more relevant for us, but (2) is more relevant for grants (everyone has done hyperoxia)
+AT1 cells are tightly connected (~cell adhesion), otherwise lungs will leak
+aCap is respiratory, close to AT1
+Vegfa-Vegfr1 signalling from AT1->Pericyte increases dramatically in hyperoxia
+Pericyte is wrapped around aCap
+*** Add table() function to app
+AT1 is the front line for hyperoxia injury
+*** look into NicheNet
+
+
+
+
+
+
+
+Most up-to-date dataset: data/fullSCE (contains subclusters and annotations for four subsets: epithelial, mesenchymal, endothelial, immune (no names))
 
 
