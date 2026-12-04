@@ -206,6 +206,13 @@ AT1 is the front line for hyperoxia injury
 
 
 
+2026-11-13
+----------
+AT1 cells are "on the front line" of hyperoxia
+E5 expresses Krt8 which "is a marker of transition"
+Immune analysis would be most interesting
+*** for NicheNet, receiver: AT2
+Tgfb2 and Lgals9 (ligands) were increased in FIB->AT2 according to cellchat
 
 
 
