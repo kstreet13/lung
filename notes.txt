@@ -217,6 +217,18 @@ Tgfb2 and Lgals9 (ligands) were increased in FIB->AT2 according to cellchat
 
 
 
+2026-12-04
+----------
+simplify figure 1: just 4 colors, don't need markers, barplot
+bubble plot with major cell types, marker genes
+small version of overall umap in corner highlighting subpopulation
+
+
+
+
+
+
+
 Most up-to-date dataset: data/fullSCE (contains subclusters and annotations for four subsets: epithelial, mesenchymal, endothelial, immune (no names))
 
 

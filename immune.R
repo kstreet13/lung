@@ -370,3 +370,28 @@ clusnames[clusnames %in% c('imm8')] <- 'cDC1'
 clusnames[clusnames %in% c('imm9')] <- 'DC'
 
 sce$clus.imm.named <- paste0(clusnames,'-',sce$clus.imm)
+
+
+##################
+# UPDATE SCEFULL #
+##################
+sce <- loadHDF5SummarizedExperiment('data/fullSCE/')
+
+clusnames <- as.character(sce$clus.imm)
+clusnames[clusnames %in% c('imm1')] <- 'Bcell'
+clusnames[clusnames %in% c('imm2','imm5')] <- 'Macro'
+clusnames[clusnames %in% c('imm3')] <- 'pDC'
+clusnames[clusnames %in% c('imm4','imm7','imm11')] <- 'Tcell'
+clusnames[clusnames %in% c('imm6','imm10')] <- 'cDC2'
+clusnames[clusnames %in% c('imm8')] <- 'cDC1'
+clusnames[clusnames %in% c('imm9')] <- 'DC'
+
+# update sce$celltype
+sce$celltype[clusnames == 'Bcell'] <- 'Bcell'
+sce$celltype[clusnames == 'Macro'] <- 'Macrophage'
+sce$celltype[clusnames %in% c('pDC','cDC2','cDC1','DC')] <- 'Dendritic'
+sce$celltype[clusnames == 'Tcell'] <- 'Tcell'
+
+
+
+
